@@ -3,7 +3,8 @@
 #-------------------------------------------------------------------------------
 # Function(s)
 #-------------------------------------------------------------------------------
-help() {
+help()
+{
   local script_name=$(basename $0)
   echo "Usage: ${script_name} [OPTIONS]... FILE"
   echo "Visualize molecules and orbitals.\n"
@@ -21,13 +22,34 @@ help() {
   echo "  ${script_name} -r x45,y10 -z 0.9 coord.xyz"
 }
 
+resolve_path()
+{
+  target=$1
+
+  if [ -h $target ]
+  then
+    dir=$(cd -P $(dirname $target) && pwd)
+    link=$(readlink $target)
+
+    case $link in
+      /*) target=$link ;;
+      *)  target="$dir/$link" ;;
+    esac
+  fi
+
+  dir=$(cd -P $(dirname $target) && pwd)
+  printf "%s/%s\n" $dir $(basename $target)
+}
+
 #-------------------------------------------------------------------------------
 # Argument Parsing
 #-------------------------------------------------------------------------------
-while :; do
+while :
+do
   case $1 in
     -h|--help)
-      help && exit ;;
+      help
+      exit ;;
     -v|--verbose)
       set -xv ;;
     --render)
@@ -64,18 +86,15 @@ done
 
 infile="$1"
 ext=${infile##*.}
-[ ${ext} = "cub" ] && ext="cube" || [ ${ext} = "xyz" ] && mos="false"
+
+[ ${ext} = "cub" ] && ext="cube"
+[ ${ext} = "xyz" ] && mos="false"
 
 #-------------------------------------------------------------------------------
 # Visualization
 #-------------------------------------------------------------------------------
-script_path="$(which $0)"
-script_path="${script_path%/*}"
-if [ "${script_path##*/}" = "bin" ]; then
-  template="${script_path%/*}/templates/vmo.tcl"
-else
-  template="../templates/vmo.tcl"
-fi
+script_dir=$(dirname "$(resolve_path $0)")
+template="${script_dir}/../templates/vmo.tcl"
 
 [ ${render:="false"} = "true" ] && display="none" || display="window"
 
