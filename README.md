@@ -1,7 +1,7 @@
 # TCC Utils
 
 A collection of shell scripts for computational chemistry, mostly focused around
-[TURBOMOLE](www.turbomole.org).
+TURBOMOLE.
 
 ## Dependencies
 
