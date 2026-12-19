@@ -1,0 +1,57 @@
+#!/bin/sh
+# Purpose: Generate cube files of select molecular orbitals
+#-------------------------------------------------------------------------------
+# Function(s)
+#-------------------------------------------------------------------------------
+help()
+{
+  local script_name=$(basename $0)
+  echo "Usage: ${script_name} [OPTIONS]... MO"
+  echo "  -h, --help                    Display this message again. :)"
+  echo "  -v, --verbose                 Debug mode."
+  echo "      --slurm                   Submit a slurm job."
+  echo
+  echo "Example:"
+  echo "  ${script_name} 60,64-68"
+}
+
+#-------------------------------------------------------------------------------
+# Argument Parsing
+#-------------------------------------------------------------------------------
+while :
+do
+  case $1 in
+    -h|--help)
+      help
+      exit ;;
+    -v|--verbose)
+      set -xv ;;
+    --slurm)
+      slurm="true" ;;
+    --)
+      shift
+      break ;;
+    -?*)
+      printf 'Ignoring unknown option: %s\n' "$1" >&2 ;;
+    *)
+      break ;;
+  esac
+  shift
+done
+
+[ ! -f control ] && echo "Control file missing." && exit 1
+[ -z $1 ] && echo "Please select MOs." && exit 1
+mos=$1
+
+#-------------------------------------------------------------------------------
+# Generation
+#-------------------------------------------------------------------------------
+adg "pointval mo ${mos} fmt=cub"
+sdg rij &> /dev/null && single_point="ridft" || single_point="dscf"
+
+if [ ${slurm:="false"} = "true" ]
+then
+  sbatch -p free -c 1 -N 1 -t 1:00:00 --wrap="${single_point} -proper"
+else
+  ${single_point} -proper
+fi
