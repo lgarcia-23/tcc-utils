@@ -47,7 +47,7 @@ mos=$1
 # Generation
 #-------------------------------------------------------------------------------
 adg "pointval mo ${mos} fmt=cub"
-sdg rij &> /dev/null && single_point="ridft" || single_point="dscf"
+sdg rij > /dev/null 2>&1 && single_point="ridft" || single_point="dscf"
 
 if [ ${slurm:="false"} = "true" ]
 then
